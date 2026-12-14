@@ -1,0 +1,76 @@
+{
+  "domain": "SEARCH",
+  "source": "legacy-start + .venv, 예제 데이터 + 검색 색인(테스트 DB). notes/FEATURE_CHECKLIST.md §4-6",
+  "tests": [
+    {
+      "test": "T-SEARCH-001-FUNC-001",
+      "feature": ["F-SEARCH-001"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/"},
+         "then": {"search_form": ["/search", "q", "get"]}, "note": "헤더 검색창은 /search 로 q를 GET으로 보낸다", "suspect": false},
+        {"case": "c02", "kind": "normal", "given": {}, "when": {"get": "/search", "params": {"q": "bread"}, "follow": false},
+         "then": {"status": 301, "location": "/search/?q=bread"}, "note": "끝 / 없는 주소는 301", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-SEARCH-002-FUNC-001",
+      "feature": ["F-SEARCH-002"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/search/", "params": {"q": "bread"}},
+         "then": {"results": [["Bread", "Bagel", "/breads/bagel/"], ["Bread", "Black bread", "/breads/black-bread/"], ["Blog post:", "Bread and Circuses", "/blog/bread-circuses/"], ["Blog post:", "The Great Icelandic Baking Show", "/blog/icelandic-baking/"], ["Blog post:", "The Joy of (Baking) Soda", "/blog/joy-baking-soda/"], ["Blog post:", "The Greatest Thing Since Sliced Bread", "/blog/sliced-bread/"]]},
+         "note": "빵 2 + 글 4", "suspect": false},
+        {"case": "c02", "kind": "normal", "given": {}, "when": {"get": "/search/", "params": {"q": "yeast"}},
+         "then": {"results": [["Blog post:", "Tracking Wild Yeast", "/blog/wild-yeast/"]]}, "note": "", "suspect": false},
+        {"case": "c03", "kind": "normal", "given": {}, "when": {"get": "/search/", "params": {"q": "Reykjavik"}},
+         "then": {"results": [["Location:", "Reykjavik", "/locations/reykjavik/"]]}, "note": "", "suspect": false},
+        {"case": "c04", "kind": "normal", "given": {}, "when": {"get": "/search/", "params": {"q": "Icelandic"}},
+         "then": {"results": [["Blog post:", "The Great Icelandic Baking Show", "/blog/icelandic-baking/"]]}, "note": "", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-SEARCH-003-FUNC-001",
+      "feature": ["F-SEARCH-003"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/search/", "params": {"q": "yeast"}}, "then": {"first_label": "Blog post:"}, "note": "글", "suspect": false},
+        {"case": "c02", "kind": "normal", "given": {}, "when": {"get": "/search/", "params": {"q": "Reykjavik"}}, "then": {"first_label": "Location:"}, "note": "매장", "suspect": false},
+        {"case": "c03", "kind": "normal", "given": {}, "when": {"get": "/search/", "params": {"q": "bread"}}, "then": {"first_label": "Bread"}, "note": "글 · 매장이 아니면 Bread", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-SEARCH-004-FUNC-001",
+      "feature": ["F-SEARCH-004"],
+      "rows": [
+        {"case": "c01", "kind": "invalid", "given": {}, "when": {"get": "/search/", "params": {"q": "zzzxx"}},
+         "then": {"results": [], "notice": "No results found"}, "note": "결과 없음", "suspect": false},
+        {"case": "c02", "kind": "missing", "given": {}, "when": {"get": "/search/", "params": {"q": ""}},
+         "then": {"results": [], "notice": "You didn’t search for anything!"}, "note": "빈 검색어", "suspect": false},
+        {"case": "c03", "kind": "missing", "given": {}, "when": {"get": "/search/"},
+         "then": {"results": [], "notice": "You didn’t search for anything!"}, "note": "q 자체가 없음", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-SEARCH-005-FUNC-001",
+      "feature": ["F-SEARCH-005"],
+      "rows": [
+        {"case": "c01", "kind": "boundary-in", "given": {"factory": "make_search_corpus", "args": {"count": 10, "word": "zymurgy"}}, "when": {"get": "/search/", "params": {"q": "zymurgy"}},
+         "then": {"count": 10}, "note": "결과 10건 = 한 쪽 가득", "suspect": false},
+        {"case": "c02", "kind": "boundary-in", "given": {"factory": "make_search_corpus", "args": {"count": 10, "word": "zymurgy"}}, "when": {"get": "/search/", "params": {"q": "zymurgy", "page": "2"}},
+         "then": {"count": 10}, "note": "10건의 2쪽은 없는 쪽 → 마지막 쪽(= 10건)", "suspect": false},
+        {"case": "c03", "kind": "boundary-after", "given": {"factory": "make_search_corpus", "args": {"count": 11, "word": "zymurgy"}}, "when": {"get": "/search/", "params": {"q": "zymurgy"}},
+         "then": {"count": 10}, "note": "11건의 1쪽", "suspect": false},
+        {"case": "c04", "kind": "boundary-after", "given": {"factory": "make_search_corpus", "args": {"count": 11, "word": "zymurgy"}}, "when": {"get": "/search/", "params": {"q": "zymurgy", "page": "2"}},
+         "then": {"count": 1}, "note": "11건의 2쪽 = 1건", "suspect": false},
+        {"case": "c05", "kind": "invalid", "given": {"factory": "make_search_corpus", "args": {"count": 11, "word": "zymurgy"}}, "when": {"get": "/search/", "params": {"q": "zymurgy", "page": "x"}},
+         "then": {"count": 10}, "note": "숫자 아님은 1쪽", "suspect": false},
+        {"case": "c06", "kind": "invalid", "given": {"factory": "make_search_corpus", "args": {"count": 11, "word": "zymurgy"}}, "when": {"get": "/search/", "params": {"q": "zymurgy", "page": "999"}},
+         "then": {"count": 1}, "note": "없는 쪽은 마지막 쪽", "suspect": false},
+        {"case": "c07", "kind": "invalid", "given": {"factory": "make_search_corpus", "args": {"count": 11, "word": "zymurgy"}}, "when": {"get": "/search/", "params": {"q": "zymurgy", "page": "0"}},
+         "then": {"count": 1}, "note": "0쪽도 마지막 쪽", "suspect": false},
+        {"case": "c08", "kind": "state", "given": {"factory": "make_search_corpus", "args": {"count": 10, "word": "zymurgy"}, "extra_unpublished": 1}, "when": {"get": "/search/", "params": {"q": "zymurgy", "page": "2"}},
+         "then": {"count": 10}, "note": "비공개 글은 검색에서 빠진다(공개 10 + 비공개 1). 2쪽을 요청해도 1쪽(10건)으로 돌아오면 총 10건이라는 뜻", "suspect": false},
+        {"case": "c09", "kind": "normal", "given": {"query_before": ["chocolate", "circus", "london"]}, "when": {"get": "/search/", "params": {"q": "BrEaD"}},
+         "then": {"query_after": ["bread", "chocolate", "circus", "london"], "hits": {"bread": 1}}, "note": "검색할 때마다 검색어가 소문자로 기록되고 조회수가 1 늘어난다(원본 기록 3건 + 1)", "suspect": false}
+      ]
+    }
+  ]
+}

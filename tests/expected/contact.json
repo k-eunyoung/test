@@ -1,0 +1,60 @@
+{
+  "domain": "CONTACT",
+  "source": "legacy-start + .venv, 예제 데이터(테스트 DB). notes/FEATURE_CHECKLIST.md §4-7",
+  "tests": [
+    {
+      "test": "T-CONTACT-001-FUNC-001",
+      "feature": ["F-CONTACT-001"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/contact-us/"},
+         "then": {"fields": [["subject", "text"], ["your_name", "text"], ["your_email", "email"], ["purpose", "select"], ["body", "textarea"]],
+                  "labels": ["Subject", "Your Name", "Your Email", "Purpose", "Body"],
+                  "purpose_options": ["Comment", "Question", "Feedback"]}, "note": "입력칸 5개, 드롭다운 3가지", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-CONTACT-002-FUNC-001",
+      "feature": ["F-CONTACT-002"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {"input": {}}, "when": {"post": "/contact-us/"},
+         "then": {"status": 200, "thanks": "Thanks! We've received your message and will get back to you shortly.", "saved": 1}, "note": "기본 입력(모두 유효). 이동 없이 같은 주소에 감사 문구", "suspect": false},
+        {"case": "c02", "kind": "boundary-in", "given": {"input": {"subject_length": 255}}, "when": {"post": "/contact-us/"},
+         "then": {"status": 200, "thanks": "Thanks! We've received your message and will get back to you shortly.", "saved": 1}, "note": "Subject 255자(최대)", "suspect": false},
+        {"case": "c03", "kind": "normal", "given": {"input": {"purpose": "Question"}}, "when": {"post": "/contact-us/"},
+         "then": {"status": 200, "thanks": "Thanks! We've received your message and will get back to you shortly.", "saved": 1}, "note": "Purpose 다른 값", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-CONTACT-003-FUNC-001",
+      "feature": ["F-CONTACT-003"],
+      "rows": [
+        {"case": "c01", "kind": "missing", "given": {"input": {"subject": ""}}, "when": {"post": "/contact-us/"},
+         "then": {"status": 200, "thanks": null, "errors": ["This field is required."], "saved": 0}, "note": "Subject 비움 — 오류 문구가 보인다", "suspect": false},
+        {"case": "c02", "kind": "boundary-after", "given": {"input": {"subject_length": 256}}, "when": {"post": "/contact-us/"},
+         "then": {"status": 200, "thanks": null, "errors": ["Ensure this value has at most 255 characters (it has 256)."], "saved": 0}, "note": "Subject 256자", "suspect": false},
+        {"case": "c03", "kind": "invalid", "given": {"input": {"your_email": "bad"}}, "when": {"post": "/contact-us/"},
+         "then": {"status": 200, "thanks": null, "errors": [], "saved": 0}, "note": "이메일 형식 오류 — 저장되지 않고 폼이 다시 나오지만 안내 문구는 없다(체크리스트 §7-B5)", "suspect": true},
+        {"case": "c04", "kind": "invalid", "given": {"input": {"purpose": "order"}}, "when": {"post": "/contact-us/"},
+         "then": {"status": 200, "thanks": null, "errors": [], "saved": 0}, "note": "목록에 없는 Purpose — 안내 문구 없음(§7-B5)", "suspect": true},
+        {"case": "c05", "kind": "missing", "given": {"input": {"purpose": ""}}, "when": {"post": "/contact-us/"},
+         "then": {"status": 200, "thanks": null, "errors": [], "saved": 0}, "note": "Purpose 비움 — 안내 문구 없음(§7-B5)", "suspect": true},
+        {"case": "c06", "kind": "missing", "given": {"input": {"body": ""}}, "when": {"post": "/contact-us/"},
+         "then": {"status": 200, "thanks": null, "errors": [], "saved": 0}, "note": "Body 비움 — 안내 문구 없음(§7-B5)", "suspect": true},
+        {"case": "c07", "kind": "missing", "given": {"input": {"your_name": ""}}, "when": {"post": "/contact-us/"},
+         "then": {"status": 200, "thanks": null, "errors": [], "saved": 0}, "note": "Your Name 비움 — 안내 문구 없음(§7-B5)", "suspect": true},
+        {"case": "c08", "kind": "missing", "given": {"input": {"your_email": ""}}, "when": {"post": "/contact-us/"},
+         "then": {"status": 200, "thanks": null, "errors": [], "saved": 0}, "note": "Your Email 비움 — 안내 문구 없음(§7-B5)", "suspect": true}
+      ]
+    },
+    {
+      "test": "T-CONTACT-004-FUNC-001",
+      "feature": ["F-CONTACT-004"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {"input": {}}, "when": {"post": "/contact-us/"},
+         "then": {"saved": 1, "form_data": {"subject": "hi", "your_name": "Kim", "your_email": "k@example.com", "purpose": "Comment", "body": "hello"},
+                  "mail": {"to": ["us@example.com"], "subject": "Contact message from Wagtail Demo site", "body": "Subject: hi\nYour Name: Kim\nYour Email: k@example.com\nPurpose: Comment\nBody: hello"}},
+         "note": "제출 저장과 알림 메일(테스트는 메모리 메일함)", "suspect": false}
+      ]
+    }
+  ]
+}

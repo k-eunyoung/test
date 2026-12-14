@@ -1,0 +1,85 @@
+{
+  "domain": "BREAD",
+  "source": "legacy-start + .venv, 예제 데이터(테스트 DB). notes/FEATURE_CHECKLIST.md §4-4",
+  "tests": [
+    {
+      "test": "T-BREAD-001-FUNC-001",
+      "feature": ["F-BREAD-001"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/breads/"},
+         "then": {"titles": ["Bolani", "Black bread", "Bhakri", "Bazin", "Bammy", "Baguette", "Bagel", "Arepa", "Appam", "Anpan", "Anadama"]},
+         "note": "빵 11개, 최근 공개순", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-BREAD-002-FUNC-001",
+      "feature": ["F-BREAD-002"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/breads/"},
+         "then": {"breads": [
+           {"title": "Bolani", "href": "/breads/bolani/", "origin": "Afghanistan", "type": "Flatbread"},
+           {"title": "Black bread", "href": "/breads/black-bread/", "origin": "Scandinavia", "type": "Rye bread"},
+           {"title": "Bhakri", "href": "/breads/bhakri/", "origin": "India Pakistan", "type": "Unleavened Flatbread"},
+           {"title": "Bazin", "href": "/breads/bazin/", "origin": "Libya", "type": "Unleavened bread"},
+           {"title": "Bammy", "href": "/breads/bammy/", "origin": "Jamaica", "type": "Flatbread"},
+           {"title": "Baguette", "href": "/breads/baguette-french-stick-french-bread/", "origin": "France", "type": "Yeast bread"},
+           {"title": "Bagel", "href": "/breads/bagel/", "origin": "Polish/Ashkenazi Jewish", "type": "Yeast bread"},
+           {"title": "Arepa", "href": "/breads/arepa/", "origin": "South America (Northern)", "type": "Cornbread"},
+           {"title": "Appam", "href": "/breads/appam-hoppers/", "origin": "India (Kerala) Sri Lanka", "type": "Varies widely"},
+           {"title": "Anpan", "href": "/breads/anpan/", "origin": "Japan", "type": "Sweet bun"},
+           {"title": "Anadama", "href": "/breads/anadama-bread/", "origin": "United States (New England)", "type": "Yeast bread"}]},
+         "note": "원산지가 두 줄인 빵은 화면에서 한 줄로 합쳐 읽힌다(Bhakri · Appam)", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-BREAD-003-FUNC-001",
+      "feature": ["F-BREAD-003"],
+      "rows": [
+        {"case": "c01", "kind": "missing", "given": {"factory": "make_bread", "args": {"origin": null, "bread_type": null, "title": "Zed"}}, "when": {"get": "/breads/"},
+         "then": {"card": {"title": "Zed", "origin": null, "type": null}}, "note": "원산지 · 종류가 없으면 그 줄이 없다", "suspect": false},
+        {"case": "c02", "kind": "missing", "given": {"factory": "make_bread", "args": {"origin": null, "bread_type": null, "title": "Zed"}}, "when": {"get_created": true},
+         "then": {"detail_meta": {}}, "note": "상세도 마찬가지", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-BREAD-004-FUNC-001",
+      "feature": ["F-BREAD-004"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/breads/"},
+         "then": {"count": 11, "pagination": true}, "note": "빵 11개(1쪽)인데도 쪽 번호가 보인다 — 체크리스트 §7-B2", "suspect": true},
+        {"case": "c02", "kind": "normal", "given": {}, "when": {"get": "/breads/", "params": {"page": "2"}},
+         "then": {"count": 11, "pagination": true}, "note": "범위를 넘은 쪽은 마지막 쪽", "suspect": false},
+        {"case": "c03", "kind": "invalid", "given": {}, "when": {"get": "/breads/", "params": {"page": "abc"}},
+         "then": {"count": 11, "pagination": true}, "note": "숫자 아님은 1쪽", "suspect": false},
+        {"case": "c04", "kind": "boundary-in", "given": {"factory": "make_breads", "args": {"count": 1}}, "when": {"get": "/breads/"},
+         "then": {"count": 12, "pagination": true}, "note": "12개 = 한 쪽 가득(경계)", "suspect": true},
+        {"case": "c05", "kind": "boundary-after", "given": {"factory": "make_breads", "args": {"count": 2}}, "when": {"get": "/breads/"},
+         "then": {"count": 12, "pagination": true}, "note": "13개의 1쪽", "suspect": false},
+        {"case": "c06", "kind": "boundary-after", "given": {"factory": "make_breads", "args": {"count": 2}}, "when": {"get": "/breads/", "params": {"page": "2"}},
+         "then": {"count": 1, "pagination": true, "first_title": "Anadama"}, "note": "13개의 2쪽 = 1개", "suspect": false},
+        {"case": "c07", "kind": "invalid", "given": {"factory": "make_breads", "args": {"count": 2}}, "when": {"get": "/breads/", "params": {"page": "9"}},
+         "then": {"count": 1, "pagination": true, "first_title": "Anadama"}, "note": "없는 쪽은 마지막 쪽", "suspect": false},
+        {"case": "c08", "kind": "invalid", "given": {"factory": "make_breads", "args": {"count": 2}}, "when": {"get": "/breads/", "params": {"page": "abc"}},
+         "then": {"count": 12, "pagination": true}, "note": "숫자 아님은 1쪽", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-BREAD-005-FUNC-001",
+      "feature": ["F-BREAD-005"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/breads/bhakri/"},
+         "then": {"status": 200, "title": "Bhakri", "meta": {"Origin": "India Pakistan", "Type": "Unleavened Flatbread"}}, "note": "재료 칸은 없다(빵 11개 모두 재료 연결 0)", "suspect": false},
+        {"case": "c02", "kind": "normal", "given": {}, "when": {"get": "/breads/bagel/"},
+         "then": {"status": 200, "title": "Bagel", "meta": {"Origin": "Polish/Ashkenazi Jewish", "Type": "Yeast bread"}}, "note": "", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-BREAD-006-FUNC-001",
+      "feature": ["F-BREAD-006"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/breads/bagel/"},
+         "then": {"breadcrumb": ["Home", "Breads", "Bagel"], "image_widths": ["500", "500"]}, "note": "경로와 대표 이미지(폭 500, 화면 크기별 두 자리)", "suspect": false}
+      ]
+    }
+  ]
+}

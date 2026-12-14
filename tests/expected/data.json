@@ -1,0 +1,26 @@
+{
+  "domain": "DATA",
+  "source": "legacy-start + .venv, 예제 데이터(테스트 DB)와 같은 건수(작업 DB와 일치). notes/FEATURE_CHECKLIST.md §2 · §4-9",
+  "tests": [
+    {
+      "test": "T-DATA-001-MIG-001",
+      "feature": ["F-DATA-001"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"count": "pages"},
+         "then": {"total": 31, "by_type": {"Page": 1, "HomePage": 1, "BreadsIndexPage": 1, "BreadPage": 11, "LocationsIndexPage": 1, "LocationPage": 6, "BlogIndexPage": 1, "BlogPage": 6, "GalleryPage": 1, "FormPage": 1, "StandardPage": 1}},
+         "note": "페이지 31(Root 포함)", "suspect": false},
+        {"case": "c02", "kind": "normal", "given": {}, "when": {"count": "images"}, "then": {"total": 37}, "note": "이미지 37", "suspect": false},
+        {"case": "c03", "kind": "missing", "given": {}, "when": {"count": "documents"}, "then": {"total": 0}, "note": "문서 0", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-DATA-002-MIG-001",
+      "feature": ["F-DATA-002"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"counts": true},
+         "then": {"counts": {"locations.LocationOperatingHours": 42, "taggit.Tag": 13, "blog.BlogPageTag": 12, "blog.BlogPeopleRelationship": 8, "base.People": 4, "breads.Country": 25, "breads.BreadType": 18, "breads.BreadIngredient": 5, "wagtailforms.FormSubmission": 1, "wagtailsearch.Query": 3, "base.FooterText": 1, "wagtailcore.Site": 1, "wagtailcore.Locale": 1}},
+         "note": "영업시간 42 · 태그 13 · 태그 연결 12 · 저자 연결 8 · 사람 4 · 원산지 25 · 종류 18 · 재료 5 · 문의 제출 1 · 검색어 3 · 푸터 1", "suspect": false}
+      ]
+    }
+  ]
+}

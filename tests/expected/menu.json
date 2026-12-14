@@ -1,0 +1,57 @@
+{
+  "domain": "MENU",
+  "source": "legacy-start + .venv, 예제 데이터(테스트 DB). notes/FEATURE_CHECKLIST.md §4-1",
+  "tests": [
+    {
+      "test": "T-MENU-001-FUNC-001",
+      "feature": ["F-MENU-001"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/"},
+         "then": {"menu": [["Breads", "/breads/"], ["Locations", "/locations/"], ["Blog", "/blog/"], ["Gallery", "/gallery/"], ["Contact Us", "/contact-us/"], ["About", "/about/"]]}, "note": "홈", "suspect": false},
+        {"case": "c02", "kind": "normal", "given": {}, "when": {"get": "/breads/bagel/"},
+         "then": {"menu": [["Breads", "/breads/"], ["Locations", "/locations/"], ["Blog", "/blog/"], ["Gallery", "/gallery/"], ["Contact Us", "/contact-us/"], ["About", "/about/"]]}, "note": "깊은 화면에서도 같은 메뉴", "suspect": false},
+        {"case": "c03", "kind": "normal", "given": {}, "when": {"get": "/about/"},
+         "then": {"menu": [["Breads", "/breads/"], ["Locations", "/locations/"], ["Blog", "/blog/"], ["Gallery", "/gallery/"], ["Contact Us", "/contact-us/"], ["About", "/about/"]]}, "note": "메뉴 항목 화면", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-MENU-002-FUNC-001",
+      "feature": ["F-MENU-002"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/"}, "then": {"logo": ["The Wagtail Bakery", "/"]}, "note": "홈", "suspect": false},
+        {"case": "c02", "kind": "normal", "given": {}, "when": {"get": "/breads/bagel/"}, "then": {"logo": ["The Wagtail Bakery", "/"]}, "note": "깊은 화면", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-MENU-003-FUNC-001",
+      "feature": ["F-MENU-003"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/"}, "then": {"toggle": true}, "note": "☰ 버튼과 접히는 메뉴 상자(동작은 브라우저에서 확인, 체크리스트 §8-U1)", "suspect": false},
+        {"case": "c02", "kind": "normal", "given": {}, "when": {"get": "/blog/"}, "then": {"toggle": true}, "note": "다른 화면에서도", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-MENU-004-FUNC-001",
+      "feature": ["F-MENU-004"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/"}, "then": {"active": []}, "note": "홈은 강조 없음", "suspect": false},
+        {"case": "c02", "kind": "normal", "given": {}, "when": {"get": "/breads/bagel/"}, "then": {"active": ["Breads"]}, "note": "", "suspect": false},
+        {"case": "c03", "kind": "normal", "given": {}, "when": {"get": "/locations/reykjavik/"}, "then": {"active": ["Locations"]}, "note": "", "suspect": false},
+        {"case": "c04", "kind": "normal", "given": {}, "when": {"get": "/blog/wild-yeast/"}, "then": {"active": ["Blog"]}, "note": "", "suspect": false},
+        {"case": "c05", "kind": "normal", "given": {}, "when": {"get": "/about/"}, "then": {"active": ["About"]}, "note": "", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-MENU-005-FUNC-001",
+      "feature": ["F-MENU-005"],
+      "rows": [
+        {"case": "c01", "kind": "boundary-before", "given": {}, "when": {"get": "/"}, "then": {"breadcrumb": []}, "note": "깊이 ≤ 2(홈)는 없음", "suspect": false},
+        {"case": "c02", "kind": "normal", "given": {}, "when": {"get": "/about/"}, "then": {"breadcrumb": ["Home", "About"]}, "note": "", "suspect": false},
+        {"case": "c03", "kind": "normal", "given": {}, "when": {"get": "/breads/"}, "then": {"breadcrumb": ["Home", "Breads"]}, "note": "", "suspect": false},
+        {"case": "c04", "kind": "normal", "given": {}, "when": {"get": "/breads/bagel/"}, "then": {"breadcrumb": ["Home", "Breads", "Bagel"]}, "note": "", "suspect": false},
+        {"case": "c05", "kind": "normal", "given": {}, "when": {"get": "/locations/reykjavik/"}, "then": {"breadcrumb": ["Home", "Locations", "Reykjavik"]}, "note": "", "suspect": false},
+        {"case": "c06", "kind": "normal", "given": {}, "when": {"get": "/blog/wild-yeast/"}, "then": {"breadcrumb": ["Home", "Blog", "Tracking Wild Yeast"]}, "note": "", "suspect": false}
+      ]
+    }
+  ]
+}

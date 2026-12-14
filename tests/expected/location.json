@@ -1,0 +1,92 @@
+{
+  "domain": "LOCATION",
+  "source": "legacy-start + .venv, 예제 데이터(테스트 DB). notes/FEATURE_CHECKLIST.md §4-5. 시각은 고정한다(tests/support/clock.py)",
+  "tests": [
+    {
+      "test": "T-LOCATION-001-FUNC-001",
+      "feature": ["F-LOCATION-001"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/locations/"},
+         "then": {"locations": [
+           {"title": "Akranes", "address": "Skagabraut 43, 300 Akranes, Iceland", "map": "https://google.com/maps/?q=64.3214253,-22.0674947"},
+           {"title": "Hof", "address": "Hof 2, Lækjarhús, 785 Öræfi, Iceland", "map": "https://google.com/maps/?q=63.9095213,-16.7093877"},
+           {"title": "Höfn", "address": "Hafnarbraut, 780 Höfn í Hornafirði, Iceland", "map": "https://google.com/maps/?q=64.2518583,-15.2037097"},
+           {"title": "Reykjavik", "address": "Laugavegur 36, 101 Reykjavík, Iceland", "map": "https://google.com/maps/?q=64.144018, -21.950953"},
+           {"title": "Selfoss", "address": "Eyravegur, 800 Selfoss, Iceland", "map": "https://google.com/maps/?q=63.9375899, -21.0419085"},
+           {"title": "Vik", "address": "Klettsvegi 1, 870 Vík, Iceland", "map": "https://google.com/maps/?q=63.419061,-19.0064982"}]},
+         "note": "이름순 6곳", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-LOCATION-002-FUNC-001",
+      "feature": ["F-LOCATION-002"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/locations/reykjavik/"},
+         "then": {"h1": ["Reykjavik"], "hours": ["MON: 9 a.m. - 6 p.m.", "TUES: 9 a.m. - 8 p.m.", "WED: 6 a.m. - 6 p.m.", "THUR: 9 a.m. - 10 p.m.", "FRI: 9 a.m. - 6 p.m.", "SAT: 9 a.m. - 1 p.m.", "SUN: Closed"]}, "note": "", "suspect": false},
+        {"case": "c02", "kind": "normal", "given": {}, "when": {"get": "/locations/new-york/"},
+         "then": {"h1": ["Hof"], "hours": ["MON: 8 a.m. - 6 p.m.", "TUES: 8 a.m. - 8 p.m.", "WED: 8 a.m. - 8 p.m.", "THUR: 8 a.m. - 5 p.m.", "FRI: 8 a.m. - 5 p.m.", "SAT: Closed", "SUN: Closed"]}, "note": "슬러그가 제목과 다르다(Hof = new-york)", "suspect": false},
+        {"case": "c03", "kind": "normal", "given": {}, "when": {"get": "/locations/london/"},
+         "then": {"h1": ["Vik"], "hours": ["MON: 6 a.m. - 8 p.m.", "TUES: 5 a.m. - 9 p.m.", "WED: 8 a.m. - 6 p.m.", "THUR: 7 a.m. - 7 p.m.", "FRI: Closed", "SAT: 7 a.m. - 7 p.m.", "SUN: 9 a.m. - noon"]}, "note": "슬러그가 제목과 다르다(Vik = london). 낮 12시는 noon", "suspect": false},
+        {"case": "c04", "kind": "normal", "given": {}, "when": {"get": "/locations/wellington/"},
+         "then": {"h1": ["Selfoss"], "hours": ["MON: 8 a.m. - 6 p.m.", "TUES: Closed", "WED: 9 a.m. - 6 p.m.", "THUR: 9 a.m. - 6 p.m.", "FRI: 9 a.m. - 6 p.m.", "SAT: 7 a.m. - 1 p.m.", "SUN: Closed"]}, "note": "슬러그가 제목과 다르다(Selfoss = wellington)", "suspect": false},
+        {"case": "c05", "kind": "normal", "given": {}, "when": {"get": "/locations/hofn/"},
+         "then": {"h1": ["Höfn"], "hours": ["MON: 9 a.m. - 6 p.m.", "TUES: 9 a.m. - 8 p.m.", "WED: 6 a.m. - 6 p.m.", "THUR: 9 a.m. - 10 p.m.", "FRI: 9 a.m. - 6 p.m.", "SAT: 9 a.m. - 1 p.m.", "SUN: Closed"]}, "note": "", "suspect": false},
+        {"case": "c06", "kind": "normal", "given": {}, "when": {"get": "/locations/akranes/"},
+         "then": {"h1": ["Akranes"], "hours": ["MON: 9 a.m. - 6 p.m.", "TUES: 9 a.m. - 8 p.m.", "WED: 6 a.m. - 6 p.m.", "THUR: 9 a.m. - 10 p.m.", "FRI: 9 a.m. - 6 p.m.", "SAT: 9 a.m. - 1 p.m.", "SUN: Closed"]}, "note": "", "suspect": false},
+        {"case": "c07", "kind": "missing", "given": {"factory": "make_location", "args": {"hours": []}}, "when": {"get_created": true},
+         "then": {"hours": []}, "note": "영업시간 행이 없으면 표가 없다", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-LOCATION-003-FUNC-001",
+      "feature": ["F-LOCATION-003"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {"now": "2026-12-19T10:00"}, "when": {"get": "/locations/reykjavik/"},
+         "then": {"status_text": "This location is currently open"}, "note": "토 10:00(영업 09:00~13:00)", "suspect": false},
+        {"case": "c02", "kind": "boundary-before", "given": {"now": "2026-12-19T08:59"}, "when": {"get": "/locations/reykjavik/"},
+         "then": {"status_text": "Sorry, this location is currently closed"}, "note": "시작 직전", "suspect": false},
+        {"case": "c03", "kind": "boundary-in", "given": {"now": "2026-12-19T09:00"}, "when": {"get": "/locations/reykjavik/"},
+         "then": {"status_text": "This location is currently open"}, "note": "시작 시각 포함", "suspect": false},
+        {"case": "c04", "kind": "boundary-in", "given": {"now": "2026-12-19T13:00"}, "when": {"get": "/locations/reykjavik/"},
+         "then": {"status_text": "This location is currently open"}, "note": "끝 시각 포함", "suspect": false},
+        {"case": "c05", "kind": "boundary-after", "given": {"now": "2026-12-19T13:01"}, "when": {"get": "/locations/reykjavik/"},
+         "then": {"status_text": "Sorry, this location is currently closed"}, "note": "끝 직후", "suspect": false},
+        {"case": "c06", "kind": "missing", "given": {"factory": "make_location", "args": {"hours": []}, "now": "2026-12-19T10:00"}, "when": {"get_created": true},
+         "then": {"status_text": "Sorry, this location is currently closed"}, "note": "영업시간 행 없음", "suspect": false},
+        {"case": "c07", "kind": "boundary-in", "given": {"factory": "make_location", "args": {"hours": [["SAT", "09:00", "13:00"], ["SUN", null, null]]}, "now": "2026-12-19T13:00"}, "when": {"get_created": true},
+         "then": {"status_text": "This location is currently open"}, "note": "만든 매장도 끝 시각 포함", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-LOCATION-004-FUNC-001",
+      "feature": ["F-LOCATION-004"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {"now": "2026-12-14T10:00"}, "when": {"get": "/locations/reykjavik/"}, "then": {"status_text": "This location is currently open"}, "note": "월 10:00", "suspect": false},
+        {"case": "c02", "kind": "normal", "given": {"now": "2026-12-16T10:00"}, "when": {"get": "/locations/reykjavik/"}, "then": {"status_text": "This location is currently open"}, "note": "수 10:00", "suspect": false},
+        {"case": "c03", "kind": "normal", "given": {"now": "2026-12-18T10:00"}, "when": {"get": "/locations/reykjavik/"}, "then": {"status_text": "This location is currently open"}, "note": "금 10:00", "suspect": false},
+        {"case": "c04", "kind": "normal", "given": {"now": "2026-12-19T10:00"}, "when": {"get": "/locations/reykjavik/"}, "then": {"status_text": "This location is currently open"}, "note": "토 10:00", "suspect": false},
+        {"case": "c05", "kind": "state", "given": {"now": "2026-12-20T10:00"}, "when": {"get": "/locations/reykjavik/"}, "then": {"status_text": "Sorry, this location is currently closed"}, "note": "일 10:00(휴무)", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-LOCATION-005-FUNC-001",
+      "feature": ["F-LOCATION-005"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {"now": "2026-12-15T10:00"}, "when": {"get": "/locations/reykjavik/"},
+         "then": {"status_text": "Sorry, this location is currently closed"}, "note": "화 10:00 — 영업시간(9~20시) 안인데 closed. 원본 동작 보존(체크리스트 §7-B3)", "suspect": true},
+        {"case": "c02", "kind": "normal", "given": {"now": "2026-12-17T10:00"}, "when": {"get": "/locations/reykjavik/"},
+         "then": {"status_text": "Sorry, this location is currently closed"}, "note": "목 10:00 — 영업시간(9~22시) 안인데 closed. 원본 동작 보존(체크리스트 §7-B3)", "suspect": true}
+      ]
+    },
+    {
+      "test": "T-LOCATION-006-FUNC-001",
+      "feature": ["F-LOCATION-006"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/locations/reykjavik/"},
+         "then": {"address": "Laugavegur 36, 101 Reykjavík, Iceland", "map": true}, "note": "주소와 지도 영역(외부 호출 자체는 보지 않는다)", "suspect": false},
+        {"case": "c02", "kind": "normal", "given": {}, "when": {"get": "/locations/hofn/"},
+         "then": {"address": "Hafnarbraut, 780 Höfn í Hornafirði, Iceland", "map": true}, "note": "", "suspect": false}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,94 @@
+{
+  "domain": "API",
+  "source": "legacy-start + .venv, 예제 데이터 + 검색 색인(테스트 DB). notes/FEATURE_CHECKLIST.md §4-8. 사이트 주소(127.0.0.1:8000)는 예제 데이터의 사이트 값이다",
+  "tests": [
+    {
+      "test": "T-API-001-FUNC-001",
+      "feature": ["F-API-001"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/api/v2/pages/"},
+         "then": {"status": 200, "meta": {"total_count": 30}, "item_count": 20, "top_keys": ["items", "meta"], "item_keys": ["id", "meta", "title"],
+                  "meta_keys": ["detail_url", "first_published_at", "html_url", "locale", "slug", "type"],
+                  "item0": {"id": 60, "meta": {"type": "base.HomePage", "detail_url": "http://127.0.0.1:8000/api/v2/pages/60/", "html_url": "http://127.0.0.1:8000/", "slug": "home", "first_published_at": "2019-02-10T16:24:31.388000Z", "locale": "en"}, "title": "Welcome to the Wagtail Bakery!"}},
+         "note": "목록 구조와 첫 항목의 이름 · 값", "suspect": false},
+        {"case": "c02", "kind": "normal", "given": {}, "when": {"get": "/api/v2/pages/"},
+         "then": {"status": 200, "entries": [
+           [60, "base.HomePage", "home", "Welcome to the Wagtail Bakery!"], [3, "breads.BreadsIndexPage", "breads", "Breads"],
+           [34, "breads.BreadPage", "anadama-bread", "Anadama"], [35, "breads.BreadPage", "anpan", "Anpan"], [36, "breads.BreadPage", "appam-hoppers", "Appam"], [37, "breads.BreadPage", "arepa", "Arepa"],
+           [39, "breads.BreadPage", "bagel", "Bagel"], [40, "breads.BreadPage", "baguette-french-stick-french-bread", "Baguette"], [42, "breads.BreadPage", "bammy", "Bammy"], [49, "breads.BreadPage", "bazin", "Bazin"],
+           [53, "breads.BreadPage", "bhakri", "Bhakri"], [57, "breads.BreadPage", "black-bread", "Black bread"], [59, "breads.BreadPage", "bolani", "Bolani"],
+           [63, "locations.LocationsIndexPage", "locations", "Locations"], [64, "locations.LocationPage", "new-york", "Hof"], [65, "locations.LocationPage", "reykjavik", "Reykjavik"],
+           [66, "locations.LocationPage", "london", "Vik"], [67, "locations.LocationPage", "wellington", "Selfoss"], [78, "locations.LocationPage", "hofn", "Höfn"], [79, "locations.LocationPage", "akranes", "Akranes"]]},
+         "note": "첫 20건의 (id, 유형, 슬러그, 제목)", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-API-002-FUNC-001",
+      "feature": ["F-API-002"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/api/v2/pages/", "params": {"offset": "20"}},
+         "then": {"status": 200, "meta": {"total_count": 30}, "titles": ["Blog", "Tracking Wild Yeast", "Bread and Circuses", "The Great Icelandic Baking Show", "The Joy of (Baking) Soda", "The Greatest Thing Since Sliced Bread", "Desserts with Benefits", "Gallery", "Contact Us", "About"]},
+         "note": "나머지 10건", "suspect": false},
+        {"case": "c02", "kind": "boundary-in", "given": {}, "when": {"get": "/api/v2/pages/", "params": {"limit": "20"}},
+         "then": {"status": 200, "item_count": 20}, "note": "limit 20은 허용", "suspect": false},
+        {"case": "c03", "kind": "boundary-after", "given": {}, "when": {"get": "/api/v2/pages/", "params": {"limit": "21"}},
+         "then": {"status": 400, "body": {"message": "limit cannot be higher than 20"}}, "note": "limit 21은 400", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-API-003-FUNC-001",
+      "feature": ["F-API-003"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/api/v2/pages/", "params": {"type": "locations.LocationPage"}},
+         "then": {"status": 200, "meta": {"total_count": 6}, "titles": ["Hof", "Reykjavik", "Vik", "Selfoss", "Höfn", "Akranes"]}, "note": "", "suspect": false},
+        {"case": "c02", "kind": "normal", "given": {}, "when": {"get": "/api/v2/pages/", "params": {"child_of": "3"}},
+         "then": {"status": 200, "meta": {"total_count": 11}, "titles": ["Anadama", "Anpan", "Appam", "Arepa", "Bagel", "Baguette", "Bammy", "Bazin", "Bhakri", "Black bread", "Bolani"]}, "note": "", "suspect": false},
+        {"case": "c03", "kind": "boundary-in", "given": {}, "when": {"get": "/api/v2/pages/", "params": {"slug": "bagel"}},
+         "then": {"status": 200, "meta": {"total_count": 1}, "titles": ["Bagel"]}, "note": "1건", "suspect": false},
+        {"case": "c04", "kind": "normal", "given": {}, "when": {"get": "/api/v2/pages/", "params": {"search": "bread"}},
+         "then": {"status": 200, "meta": {"total_count": 6}, "titles": ["Bagel", "Black bread", "Bread and Circuses", "The Great Icelandic Baking Show", "The Joy of (Baking) Soda", "The Greatest Thing Since Sliced Bread"]}, "note": "화면 검색과 같은 6건 · 같은 순서(F-SEARCH-002)", "suspect": false},
+        {"case": "c05", "kind": "invalid", "given": {}, "when": {"get": "/api/v2/pages/", "params": {"type": "nope.X"}},
+         "then": {"status": 400, "body": {"message": "type doesn't exist"}}, "note": "없는 유형", "suspect": false},
+        {"case": "c06", "kind": "state", "given": {"factory": "make_search_corpus", "args": {"count": 3, "word": "zymurgy"}, "extra_unpublished": 1}, "when": {"get": "/api/v2/pages/", "params": {"search": "zymurgy"}},
+         "then": {"status": 200, "meta": {"total_count": 3}}, "note": "비공개 글은 목록 · 검색에서 빠진다", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-API-004-FUNC-001",
+      "feature": ["F-API-004"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/api/v2/pages/65/"},
+         "then": {"status": 200, "body": {"id": 65, "meta": {"type": "locations.LocationPage", "detail_url": "http://127.0.0.1:8000/api/v2/pages/65/", "html_url": "http://127.0.0.1:8000/locations/reykjavik/", "slug": "reykjavik", "show_in_menus": false, "seo_title": "", "search_description": "", "first_published_at": "2019-02-11T23:10:22.386000Z", "alias_of": null, "parent": {"id": 63, "meta": {"type": "locations.LocationsIndexPage", "detail_url": "http://127.0.0.1:8000/api/v2/pages/63/", "html_url": "http://127.0.0.1:8000/locations/"}, "title": "Locations"}, "locale": "en"}, "title": "Reykjavik"}},
+         "note": "상세 전체(이름 · 값)", "suspect": false},
+        {"case": "c02", "kind": "invalid", "given": {}, "when": {"get": "/api/v2/pages/99999/"},
+         "then": {"status": 404, "body": {"message": "No Page matches the given query."}}, "note": "없는 id", "suspect": false},
+        {"case": "c03", "kind": "invalid", "given": {}, "when": {"get": "/api/v2/pages/4/"},
+         "then": {"status": 404, "body": {"message": "No Page matches the given query."}}, "note": "예제 데이터에 없는 id(4)", "suspect": false},
+        {"case": "c04", "kind": "invalid", "given": {}, "when": {"get": "/api/v2/pages/", "params": {"type": "breads.BreadPage", "fields": "origin"}},
+         "then": {"status": 400, "body": {"message": "unknown fields: origin"}}, "note": "유형별 필드는 API로 노출하지 않는다(원본 동작)", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-API-005-FUNC-001",
+      "feature": ["F-API-005"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/api/v2/images/"},
+         "then": {"status": 200, "meta": {"total_count": 37}, "item_count": 20,
+                  "item0": {"id": 8, "meta": {"type": "wagtailimages.Image", "detail_url": "http://127.0.0.1:8000/api/v2/images/8/", "tags": [], "download_url": "/media/original_images/roberta_johnson.jpeg"}, "title": "Roberta Johnson"}},
+         "note": "", "suspect": false},
+        {"case": "c02", "kind": "normal", "given": {}, "when": {"get": "/api/v2/images/", "params": {"limit": "2"}},
+         "then": {"status": 200, "ids": [8, 9]}, "note": "", "suspect": false},
+        {"case": "c03", "kind": "invalid", "given": {}, "when": {"get": "/api/v2/images/1/"},
+         "then": {"status": 404, "body": {"message": "No Image matches the given query."}}, "note": "예제 데이터에 없는 id(1)", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-API-006-FUNC-001",
+      "feature": ["F-API-006"],
+      "rows": [
+        {"case": "c01", "kind": "missing", "given": {}, "when": {"get": "/api/v2/documents/"},
+         "then": {"status": 200, "body": {"meta": {"total_count": 0}, "items": []}}, "note": "문서 0건", "suspect": false}
+      ]
+    }
+  ]
+}

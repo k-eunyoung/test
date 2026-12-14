@@ -1,0 +1,71 @@
+{
+  "domain": "PAGE",
+  "source": "legacy-start + .venv, 예제 데이터(테스트 DB). notes/FEATURE_CHECKLIST.md §4-2",
+  "tests": [
+    {
+      "test": "T-PAGE-001-FUNC-001",
+      "feature": ["F-PAGE-001"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/"},
+         "then": {"status": 200, "title": "Wagtail demo bakery Home", "h1": ["Welcome to the Wagtail Bakery!"],
+                  "hero_text": "A sample site designed to demonstrate the capabilities of the Wagtail Content Management System.",
+                  "cta": ["Learn more about Wagtail", "/about/"]}, "note": "", "suspect": false},
+        {"case": "c02", "kind": "invalid", "given": {}, "when": {"get": "/home/"},
+         "then": {"status": 404}, "note": "홈은 사이트 루트(/)이므로 /home/은 없다(체크리스트 §1)", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-PAGE-002-FUNC-001",
+      "feature": ["F-PAGE-002"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/"},
+         "then": {"sections": [
+           ["Breads", ["Anadama", "Anpan", "Appam", "Arepa"]],
+           ["Locations", ["Hof", "Reykjavik", "Vik"]],
+           ["Blog", ["Tracking Wild Yeast", "Bread and Circuses", "The Great Icelandic Baking Show", "The Joy of (Baking) Soda", "The Greatest Thing Since Sliced Bread", "Desserts with Benefits"]]]},
+         "note": "빵 4 · 매장 3 · 글 6(템플릿 slice 4 · 3 · 6)", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-PAGE-003-FUNC-001",
+      "feature": ["F-PAGE-003"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/about/"}, "then": {"status": 200, "h1": ["About"]}, "note": "", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-PAGE-004-FUNC-001",
+      "feature": ["F-PAGE-004"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/gallery/"},
+         "then": {"status": 200, "captions": ["Breads 1", "Breads 2", "Breads 3", "Breads 4", "Breads 5", "Breads 6", "Yeast", "Bedouins", "Ølandshvedebrød", "Soda Bread", "Sandwich Bread"]},
+         "note": "컬렉션 Bakeries의 이미지 11개", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-PAGE-005-FUNC-001",
+      "feature": ["F-PAGE-005"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/"},
+         "then": {"footer": "Copyright The Wagtail Bakery , 2019. All rights reserved. \"If you read a lot you're well read / If you eat a lot you're well bread.\""}, "note": "", "suspect": false},
+        {"case": "c02", "kind": "normal", "given": {}, "when": {"get": "/about/"},
+         "then": {"footer": "Copyright The Wagtail Bakery , 2019. All rights reserved. \"If you read a lot you're well read / If you eat a lot you're well bread.\""}, "note": "다른 화면에서도", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-PAGE-006-FUNC-001",
+      "feature": ["F-PAGE-006"],
+      "rows": [
+        {"case": "c01", "kind": "invalid", "given": {}, "when": {"get": "/nope/"}, "then": {"status": 404, "h1": ["Page not found"]}, "note": "없는 주소", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-PAGE-007-FUNC-001",
+      "feature": ["F-PAGE-007"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/sitemap.xml"},
+         "then": {"status": 200, "content_type": "application/xml", "loc_count": 30}, "note": "라이브 페이지 30(루트 제외)", "suspect": false}
+      ]
+    }
+  ]
+}

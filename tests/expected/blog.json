@@ -1,0 +1,85 @@
+{
+  "domain": "BLOG",
+  "source": "legacy-start + .venv, 예제 데이터(테스트 DB). notes/FEATURE_CHECKLIST.md §4-3",
+  "tests": [
+    {
+      "test": "T-BLOG-001-FUNC-001",
+      "feature": ["F-BLOG-001"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/blog/"},
+         "then": {"titles": ["The Great Icelandic Baking Show", "Desserts with Benefits", "Bread and Circuses", "The Joy of (Baking) Soda", "The Greatest Thing Since Sliced Bread", "Tracking Wild Yeast"]},
+         "note": "최신 날짜순(2019-03-21 → 2019-01-12)", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-BLOG-002-FUNC-001",
+      "feature": ["F-BLOG-002"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/blog/"},
+         "then": {"cards": [
+           {"title": "The Great Icelandic Baking Show", "intro": "Nordic bread culture has existed in Denmark, Finland, Norway, and Sweden from prehistoric time through …", "byline": "March 21, 2019 by Lightnin' Hopkins", "href": "/blog/icelandic-baking/"},
+           {"title": "Desserts with Benefits", "intro": "A Boston cream pie is a yellow butter cake that is filled with custard or …", "byline": "Feb. 24, 2019 by Olivia Ava", "href": "/blog/desserts-benefits/"},
+           {"title": "Bread and Circuses", "intro": "Baking is a method of cooking food that uses prolonged dry heat, normally in an …", "byline": "Feb. 14, 2019 by Olivia Ava", "href": "/blog/bread-circuses/"},
+           {"title": "The Joy of (Baking) Soda", "intro": "During the early years of European settlement of the Americas, settlers and some groups of …", "byline": "Feb. 8, 2019 by Lightnin' Hopkins, Roberta Johnson", "href": "/blog/joy-baking-soda/"},
+           {"title": "The Greatest Thing Since Sliced Bread", "intro": "Sandwich bread (also referred to as sandwich loaf) is bread that is prepared specifically to …", "byline": "Feb. 2, 2019 by Roberta Johnson, Lightnin' Hopkins", "href": "/blog/sliced-bread/"},
+           {"title": "Tracking Wild Yeast", "intro": "Yeasts, with their single-celled growth habit, can be contrasted with molds, which grow hyphae. Fungal …", "byline": "Jan. 12, 2019 by Roberta Johnson", "href": "/blog/wild-yeast/"}]},
+         "note": "소개 15단어 + …, 날짜 · 저자(쉼표 나열)", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-BLOG-003-FUNC-001",
+      "feature": ["F-BLOG-003"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/blog/"},
+         "then": {"tags": [["baking", "/blog/tags/baking"], ["dessert", "/blog/tags/dessert"], ["fermentation", "/blog/tags/fermentation"], ["fire", "/blog/tags/fire"], ["grain", "/blog/tags/grain"], ["sandwich", "/blog/tags/sandwich"], ["soda", "/blog/tags/soda"], ["yeast", "/blog/tags/yeast"]]},
+         "note": "알파벳순 8개, 링크 끝에 / 없음", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-BLOG-004-FUNC-001",
+      "feature": ["F-BLOG-004"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/blog/tags/yeast/"},
+         "then": {"status": 200, "titles": ["Tracking Wild Yeast", "Bread and Circuses", "The Joy of (Baking) Soda"], "notice": "Viewing all blog posts by yeast"},
+         "note": "원본 동작: 태그 화면은 최신순이 아니다(체크리스트 §7-B1)", "suspect": true},
+        {"case": "c02", "kind": "normal", "given": {}, "when": {"get": "/blog/tags/grain/"},
+         "then": {"status": 200, "titles": ["The Great Icelandic Baking Show", "The Joy of (Baking) Soda"], "notice": "Viewing all blog posts by grain"}, "note": "2편", "suspect": false},
+        {"case": "c03", "kind": "boundary-in", "given": {}, "when": {"get": "/blog/tags/dessert/"},
+         "then": {"status": 200, "titles": ["Desserts with Benefits"], "notice": "Viewing all blog posts by dessert"}, "note": "1편", "suspect": false},
+        {"case": "c04", "kind": "normal", "given": {}, "when": {"get": "/blog/tags/yeast", "follow": false},
+         "then": {"status": 301, "location": "/blog/tags/yeast/"}, "note": "태그 모음의 링크(끝 / 없음)는 301로 이어진다", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-BLOG-005-FUNC-001",
+      "feature": ["F-BLOG-005"],
+      "rows": [
+        {"case": "c01", "kind": "invalid", "given": {}, "when": {"get": "/blog/tags/nope/"},
+         "then": {"status": 302, "location": "/blog/", "message_after_redirect": "There are no blog posts tagged with \"nope\""}, "note": "없는 태그", "suspect": false},
+        {"case": "c02", "kind": "missing", "given": {}, "when": {"get": "/blog/tags/"},
+         "then": {"status": 302, "location": "/blog/", "message_after_redirect": null}, "note": "태그 루트는 안내 없이 목록으로", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-BLOG-006-FUNC-001",
+      "feature": ["F-BLOG-006"],
+      "rows": [
+        {"case": "c01", "kind": "normal", "given": {}, "when": {"get": "/blog/wild-yeast/"}, "then": {"status": 200, "h1": ["Tracking Wild Yeast"]}, "note": "", "suspect": false},
+        {"case": "c02", "kind": "normal", "given": {}, "when": {"get": "/blog/bread-circuses/"}, "then": {"status": 200, "h1": ["Bread and Circuses"]}, "note": "", "suspect": false},
+        {"case": "c03", "kind": "normal", "given": {}, "when": {"get": "/blog/icelandic-baking/"}, "then": {"status": 200, "h1": ["The Great Icelandic Baking Show"]}, "note": "", "suspect": false},
+        {"case": "c04", "kind": "normal", "given": {}, "when": {"get": "/blog/joy-baking-soda/"}, "then": {"status": 200, "h1": ["The Joy of (Baking) Soda"]}, "note": "", "suspect": false},
+        {"case": "c05", "kind": "normal", "given": {}, "when": {"get": "/blog/sliced-bread/"}, "then": {"status": 200, "h1": ["The Greatest Thing Since Sliced Bread"]}, "note": "", "suspect": false},
+        {"case": "c06", "kind": "normal", "given": {}, "when": {"get": "/blog/desserts-benefits/"}, "then": {"status": 200, "h1": ["Desserts with Benefits"]}, "note": "", "suspect": false}
+      ]
+    },
+    {
+      "test": "T-BLOG-007-FUNC-001",
+      "feature": ["F-BLOG-007"],
+      "rows": [
+        {"case": "c01", "kind": "state", "given": {"factory": "clear_blog_posts"}, "when": {"get": "/blog/"},
+         "then": {"status": 200, "cards": [], "tags": [], "message": "Oh, snap. Looks like we were too busy baking to write any blog posts. Sorry."},
+         "note": "글 0건 상태", "suspect": false}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,376 @@
+{
+  "_설명": "기능(F-ID) ↔ 코드 ↔ 테스트(T-ID) 매핑의 기계 판독용 원본. 사람이 읽는 표는 notes/FEATURE_MAP.md, 도구는 harness/harness.py. 기능 · 코드 · 테스트가 바뀌면 이 파일을 같이 고친다(AGENTS.md §5-5). 경로는 저장소 맨 위 기준이며 * 는 / 를 넘어 맞는다.",
+  "version": 1,
+  "domains": ["MENU", "PAGE", "BLOG", "BREAD", "LOCATION", "SEARCH", "CONTACT", "API", "DATA"],
+  "types": ["FUNC", "REG", "INT", "MIG"],
+  "retired": [],
+
+  "groups": {
+    "layout": [
+      "bakerydemo/templates/base.html",
+      "bakerydemo/templates/includes/head.html",
+      "bakerydemo/templates/includes/messages.html"
+    ],
+    "hero": [
+      "bakerydemo/templates/base/include/header-hero.html"
+    ],
+    "blocks": [
+      "bakerydemo/base/blocks.py",
+      "bakerydemo/templates/blocks/*"
+    ]
+  },
+
+  "global_all": {
+    "_설명": "영향 범위를 좁힐 수 없는 파일. 하나라도 바뀌면 전체 테스트를 돌린다(§6-5).",
+    "paths": [
+      "bakerydemo/settings/*",
+      "bakerydemo/*/migrations/*",
+      "bakerydemo/base/fixtures/*",
+      "bakerydemo/base/management/*",
+      "requirements/*",
+      "requirements.txt",
+      "runtime.txt",
+      "manage.py",
+      "setup.cfg",
+      "tests/__init__.py",
+      "tests/functional/__init__.py",
+      "tests/support/*",
+      "harness/*"
+    ]
+  },
+
+  "ignore": {
+    "_설명": "서버 테스트로는 검증할 수 없거나 검증 대상이 아닌 파일. 바뀌어도 선별 대상이 없으며 보고서에 「미검증」으로 남긴다.",
+    "paths": {
+      "notes/*": "문서",
+      "AGENTS.md": "문서",
+      "CLAUDE.md": "문서",
+      "readme.md": "문서",
+      "contributing.md": "문서",
+      "LICENSE": "문서",
+      ".claude/*": "에이전트 설정",
+      "bakerydemo/static/css/*": "화면 모양(브라우저에서만 확인 가능)",
+      "bakerydemo/static/fonts/*": "화면 모양(브라우저에서만 확인 가능)",
+      "bakerydemo/static/img/*": "정적 이미지",
+      "bakerydemo/base/wagtail_hooks.py": "관리 화면(/admin/)은 검증 범위 밖(체크리스트 §1 제외)",
+      "bakerydemo/wsgi.py": "서버 진입점",
+      "bakerydemo/templates/500.html": "DEBUG 전용 경로(/test500/)에서만 쓰임 — 체크리스트 §1 제외",
+      "bakerydemo/templates/tags/sidebar_menu.html": "어느 템플릿에서도 쓰이지 않음(grep으로 확인한 잔여 파일)",
+      "bakerydemo/templates/tags/table_of_contents_menu.html": "어느 템플릿에서도 쓰이지 않음(grep으로 확인한 잔여 파일)",
+      "bakerydemo/__init__.py": "빈 패키지 표시",
+      "bakerydemo/*/__init__.py": "빈 패키지 표시",
+      "bakerydemo/media/*": "업로드 폴더",
+      "Dockerfile": "배포 파일",
+      "docker-compose.yml": "배포 파일",
+      "docker-entrypoint.sh": "배포 파일",
+      "Procfile": "배포 파일",
+      "Vagrantfile": "배포 파일",
+      "vagrant/*": "배포 파일",
+      "app.json": "배포 파일",
+      "stellar.yaml": "배포 파일",
+      ".*": "저장소 설정 파일"
+    }
+  },
+
+  "features": {
+    "F-MENU-001": {
+      "title": "상단 메뉴로 모든 주요 화면에 간다",
+      "direct": ["bakerydemo/base/templatetags/navigation_tags.py", "bakerydemo/templates/includes/header.html", "bakerydemo/templates/tags/top_menu.html", "bakerydemo/templates/tags/top_menu_children.html"],
+      "indirect": ["@layout", "bakerydemo/base/models.py"],
+      "tests": ["T-MENU-001-FUNC-001"]
+    },
+    "F-MENU-002": {
+      "title": "로고로 홈에 간다",
+      "direct": ["bakerydemo/templates/includes/header.html"],
+      "indirect": ["@layout", "bakerydemo/urls.py"],
+      "tests": ["T-MENU-002-FUNC-001"]
+    },
+    "F-MENU-003": {
+      "title": "좁은 화면에서 ☰ 버튼으로 메뉴가 열린다(서버 쪽 HTML까지만)",
+      "direct": ["bakerydemo/templates/includes/header.html", "bakerydemo/static/js/*"],
+      "indirect": ["@layout"],
+      "tests": ["T-MENU-003-FUNC-001"],
+      "note": "동작(열림)은 브라우저 확인 필요(FEATURE_CHECKLIST §8-U1)"
+    },
+    "F-MENU-004": {
+      "title": "현재 위치의 메뉴가 강조된다",
+      "direct": ["bakerydemo/base/templatetags/navigation_tags.py", "bakerydemo/templates/tags/top_menu.html"],
+      "indirect": ["@layout", "bakerydemo/templates/includes/header.html"],
+      "tests": ["T-MENU-004-FUNC-001"]
+    },
+    "F-MENU-005": {
+      "title": "깊은 화면에서 경로(breadcrumb)를 본다",
+      "direct": ["bakerydemo/base/templatetags/navigation_tags.py", "bakerydemo/templates/tags/breadcrumbs.html"],
+      "indirect": ["@layout"],
+      "tests": ["T-MENU-005-FUNC-001"]
+    },
+
+    "F-PAGE-001": {
+      "title": "홈 첫 화면",
+      "direct": ["bakerydemo/base/models.py", "bakerydemo/templates/base/home_page.html"],
+      "indirect": ["@layout"],
+      "tests": ["T-PAGE-001-FUNC-001"]
+    },
+    "F-PAGE-002": {
+      "title": "홈 추천 구역 3개(빵 · 매장 · 글)",
+      "direct": ["bakerydemo/base/models.py", "bakerydemo/templates/base/home_page.html"],
+      "indirect": ["@layout", "bakerydemo/breads/models.py", "bakerydemo/locations/models.py", "bakerydemo/blog/models.py"],
+      "tests": ["T-PAGE-002-FUNC-001"]
+    },
+    "F-PAGE-003": {
+      "title": "About 일반 페이지",
+      "direct": ["bakerydemo/base/models.py", "bakerydemo/templates/base/standard_page.html", "bakerydemo/templates/base/include/header.html"],
+      "indirect": ["@layout", "@blocks"],
+      "tests": ["T-PAGE-003-FUNC-001"]
+    },
+    "F-PAGE-004": {
+      "title": "갤러리는 컬렉션의 이미지를 보여 준다",
+      "direct": ["bakerydemo/base/models.py", "bakerydemo/templates/base/gallery_page.html", "bakerydemo/base/templatetags/gallery_tags.py", "bakerydemo/templates/tags/gallery.html"],
+      "indirect": ["@layout", "@hero"],
+      "tests": ["T-PAGE-004-FUNC-001"]
+    },
+    "F-PAGE-005": {
+      "title": "모든 화면 하단의 푸터 문구 · 저작권",
+      "direct": ["bakerydemo/base/templatetags/navigation_tags.py", "bakerydemo/templates/includes/footer.html", "bakerydemo/templates/base/include/footer_text.html", "bakerydemo/base/models.py"],
+      "indirect": ["@layout"],
+      "tests": ["T-PAGE-005-FUNC-001"]
+    },
+    "F-PAGE-006": {
+      "title": "없는 주소는 404 화면이 나온다",
+      "direct": ["bakerydemo/templates/404.html"],
+      "indirect": ["@layout", "bakerydemo/urls.py"],
+      "tests": ["T-PAGE-006-FUNC-001"]
+    },
+    "F-PAGE-007": {
+      "title": "사이트맵에 라이브 페이지가 모두 나온다",
+      "direct": ["bakerydemo/urls.py"],
+      "indirect": ["bakerydemo/api.py"],
+      "tests": ["T-PAGE-007-FUNC-001", "T-PAGE-007-INT-001"]
+    },
+
+    "F-BLOG-001": {
+      "title": "글 목록은 최신 날짜순이다",
+      "direct": ["bakerydemo/blog/models.py", "bakerydemo/templates/blog/blog_index_page.html", "bakerydemo/templates/base/include/header-index.html"],
+      "indirect": ["@layout"],
+      "tests": ["T-BLOG-001-FUNC-001"]
+    },
+    "F-BLOG-002": {
+      "title": "글 카드는 제목 · 소개 · 날짜 · 저자를 보인다",
+      "direct": ["bakerydemo/blog/models.py", "bakerydemo/templates/blog/blog_index_page.html"],
+      "indirect": ["@layout", "bakerydemo/base/models.py"],
+      "tests": ["T-BLOG-002-FUNC-001"]
+    },
+    "F-BLOG-003": {
+      "title": "태그 모음은 글에 쓰인 태그를 모두 보인다",
+      "direct": ["bakerydemo/blog/models.py", "bakerydemo/templates/blog/blog_index_page.html"],
+      "indirect": ["@layout"],
+      "tests": ["T-BLOG-003-FUNC-001"]
+    },
+    "F-BLOG-004": {
+      "title": "태그를 누르면 그 태그의 글만 남는다",
+      "direct": ["bakerydemo/blog/models.py", "bakerydemo/templates/blog/blog_index_page.html"],
+      "indirect": ["@layout", "bakerydemo/urls.py"],
+      "tests": ["T-BLOG-004-FUNC-001"]
+    },
+    "F-BLOG-005": {
+      "title": "없는 태그 · 태그 루트는 글 목록으로 돌려보낸다",
+      "direct": ["bakerydemo/blog/models.py"],
+      "indirect": ["@layout", "bakerydemo/templates/blog/blog_index_page.html"],
+      "tests": ["T-BLOG-005-FUNC-001"]
+    },
+    "F-BLOG-006": {
+      "title": "글 상세",
+      "direct": ["bakerydemo/blog/models.py", "bakerydemo/templates/blog/blog_page.html"],
+      "indirect": ["@layout", "@hero", "@blocks", "bakerydemo/base/models.py"],
+      "tests": ["T-BLOG-006-FUNC-001"]
+    },
+    "F-BLOG-007": {
+      "title": "글이 없으면 안내 문구가 나온다",
+      "direct": ["bakerydemo/templates/blog/blog_index_page.html", "bakerydemo/blog/models.py"],
+      "indirect": ["@layout"],
+      "tests": ["T-BLOG-007-FUNC-001"]
+    },
+
+    "F-BREAD-001": {
+      "title": "빵 목록은 최근 공개순이다",
+      "direct": ["bakerydemo/breads/models.py", "bakerydemo/templates/breads/breads_index_page.html"],
+      "indirect": ["@layout"],
+      "tests": ["T-BREAD-001-FUNC-001"]
+    },
+    "F-BREAD-002": {
+      "title": "빵마다 원산지(Origin) · 종류(Type)가 보인다",
+      "direct": ["bakerydemo/breads/models.py", "bakerydemo/templates/breads/breads_index_page.html"],
+      "indirect": ["@layout"],
+      "tests": ["T-BREAD-002-FUNC-001"]
+    },
+    "F-BREAD-003": {
+      "title": "원산지 · 종류가 없으면 그 줄을 숨긴다",
+      "direct": ["bakerydemo/templates/breads/breads_index_page.html", "bakerydemo/templates/breads/bread_page.html"],
+      "indirect": ["@layout", "bakerydemo/breads/models.py"],
+      "tests": ["T-BREAD-003-FUNC-001"]
+    },
+    "F-BREAD-004": {
+      "title": "빵 목록의 쪽 나누기(12개씩)",
+      "direct": ["bakerydemo/breads/models.py", "bakerydemo/templates/includes/pagination.html", "bakerydemo/templates/breads/breads_index_page.html"],
+      "indirect": ["@layout"],
+      "tests": ["T-BREAD-004-FUNC-001"]
+    },
+    "F-BREAD-005": {
+      "title": "빵 상세는 원산지 · 종류를 보이고 재료가 없으면 칸이 없다",
+      "direct": ["bakerydemo/breads/models.py", "bakerydemo/templates/breads/bread_page.html"],
+      "indirect": ["@layout"],
+      "tests": ["T-BREAD-005-FUNC-001"]
+    },
+    "F-BREAD-006": {
+      "title": "빵 상세는 경로와 대표 이미지를 보인다",
+      "direct": ["bakerydemo/templates/breads/bread_page.html", "bakerydemo/templates/tags/breadcrumbs.html"],
+      "indirect": ["@layout", "bakerydemo/breads/models.py", "bakerydemo/base/templatetags/navigation_tags.py"],
+      "tests": ["T-BREAD-006-FUNC-001"]
+    },
+
+    "F-LOCATION-001": {
+      "title": "매장 목록(이름순)에 주소와 지도 링크가 있다",
+      "direct": ["bakerydemo/locations/models.py", "bakerydemo/templates/locations/locations_index_page.html"],
+      "indirect": ["@layout"],
+      "tests": ["T-LOCATION-001-FUNC-001"]
+    },
+    "F-LOCATION-002": {
+      "title": "매장 상세의 영업시간 표",
+      "direct": ["bakerydemo/locations/models.py", "bakerydemo/locations/choices.py", "bakerydemo/templates/locations/location_page.html"],
+      "indirect": ["@layout"],
+      "tests": ["T-LOCATION-002-FUNC-001"]
+    },
+    "F-LOCATION-003": {
+      "title": "영업 상태 문구(열림 · 닫힘)와 시작 · 끝 시각 경계",
+      "direct": ["bakerydemo/locations/models.py", "bakerydemo/templates/locations/location_page.html"],
+      "indirect": ["@layout", "bakerydemo/locations/choices.py"],
+      "tests": ["T-LOCATION-003-FUNC-001"]
+    },
+    "F-LOCATION-004": {
+      "title": "요일에 따른 영업 상태(월 · 수 · 금 · 토 열림, 일 휴무)",
+      "direct": ["bakerydemo/locations/models.py", "bakerydemo/locations/choices.py"],
+      "indirect": ["@layout", "bakerydemo/templates/locations/location_page.html"],
+      "tests": ["T-LOCATION-004-FUNC-001"]
+    },
+    "F-LOCATION-005": {
+      "title": "화 · 목요일 영업 상태(원본 버그 보존)",
+      "direct": ["bakerydemo/locations/models.py", "bakerydemo/locations/choices.py"],
+      "indirect": ["@layout", "bakerydemo/templates/locations/location_page.html"],
+      "tests": ["T-LOCATION-005-FUNC-001"]
+    },
+    "F-LOCATION-006": {
+      "title": "매장 상세의 주소와 지도 영역",
+      "direct": ["bakerydemo/locations/models.py", "bakerydemo/templates/locations/location_page.html"],
+      "indirect": ["@layout"],
+      "tests": ["T-LOCATION-006-FUNC-001"]
+    },
+
+    "F-SEARCH-001": {
+      "title": "헤더 검색창으로 검색한다",
+      "direct": ["bakerydemo/templates/includes/header.html", "bakerydemo/templates/search/search_box.html", "bakerydemo/search/views.py", "bakerydemo/urls.py"],
+      "indirect": ["@layout"],
+      "tests": ["T-SEARCH-001-FUNC-001"]
+    },
+    "F-SEARCH-002": {
+      "title": "검색하면 맞는 글 · 빵 · 매장이 나온다",
+      "direct": ["bakerydemo/search/views.py", "bakerydemo/templates/search/search_results.html"],
+      "indirect": ["@layout", "bakerydemo/blog/models.py", "bakerydemo/breads/models.py", "bakerydemo/locations/models.py", "bakerydemo/api.py"],
+      "tests": ["T-SEARCH-002-FUNC-001", "T-SEARCH-002-INT-001"]
+    },
+    "F-SEARCH-003": {
+      "title": "결과 앞의 대상 구분 라벨(Blog post: · Location: · Bread)",
+      "direct": ["bakerydemo/templates/search/search_results.html", "bakerydemo/search/views.py"],
+      "indirect": ["@layout"],
+      "tests": ["T-SEARCH-003-FUNC-001"]
+    },
+    "F-SEARCH-004": {
+      "title": "결과 없음 · 빈 검색 안내",
+      "direct": ["bakerydemo/templates/search/search_results.html", "bakerydemo/search/views.py"],
+      "indirect": ["@layout"],
+      "tests": ["T-SEARCH-004-FUNC-001"]
+    },
+    "F-SEARCH-005": {
+      "title": "결과를 10건씩 나누고 검색어를 기록한다",
+      "direct": ["bakerydemo/search/views.py", "bakerydemo/templates/search/search_results.html"],
+      "indirect": ["@layout", "bakerydemo/blog/models.py"],
+      "tests": ["T-SEARCH-005-FUNC-001"]
+    },
+
+    "F-CONTACT-001": {
+      "title": "문의 폼의 입력칸 · 라벨 · 드롭다운",
+      "direct": ["bakerydemo/base/models.py", "bakerydemo/templates/base/form_page.html"],
+      "indirect": ["@layout", "@hero"],
+      "tests": ["T-CONTACT-001-FUNC-001"]
+    },
+    "F-CONTACT-002": {
+      "title": "문의를 보내면 감사 화면이 뜬다",
+      "direct": ["bakerydemo/base/models.py", "bakerydemo/templates/base/form_page_landing.html"],
+      "indirect": ["@layout", "@hero", "bakerydemo/templates/base/form_page.html"],
+      "tests": ["T-CONTACT-002-FUNC-001"]
+    },
+    "F-CONTACT-003": {
+      "title": "입력 오류는 폼에 다시 알린다(Subject 오류만 문구 — 원본 동작)",
+      "direct": ["bakerydemo/base/models.py", "bakerydemo/templates/base/form_page.html"],
+      "indirect": ["@layout", "@hero"],
+      "tests": ["T-CONTACT-003-FUNC-001"]
+    },
+    "F-CONTACT-004": {
+      "title": "문의를 저장하고 알림 메일을 보낸다",
+      "direct": ["bakerydemo/base/models.py"],
+      "indirect": ["@layout", "bakerydemo/templates/base/form_page_landing.html"],
+      "tests": ["T-CONTACT-004-FUNC-001"]
+    },
+
+    "F-API-001": {
+      "title": "페이지 목록 응답의 항목 이름과 값",
+      "direct": ["bakerydemo/api.py", "bakerydemo/urls.py"],
+      "indirect": [],
+      "tests": ["T-API-001-FUNC-001"]
+    },
+    "F-API-002": {
+      "title": "쪽 나누기(limit 최대 20, offset)",
+      "direct": ["bakerydemo/api.py", "bakerydemo/urls.py"],
+      "indirect": [],
+      "tests": ["T-API-002-FUNC-001"]
+    },
+    "F-API-003": {
+      "title": "유형 · 부모 · 슬러그 · 검색 필터",
+      "direct": ["bakerydemo/api.py"],
+      "indirect": ["bakerydemo/urls.py", "bakerydemo/blog/models.py", "bakerydemo/breads/models.py", "bakerydemo/locations/models.py"],
+      "tests": ["T-API-003-FUNC-001"]
+    },
+    "F-API-004": {
+      "title": "페이지 상세 · 오류 응답",
+      "direct": ["bakerydemo/api.py"],
+      "indirect": ["bakerydemo/urls.py"],
+      "tests": ["T-API-004-FUNC-001"]
+    },
+    "F-API-005": {
+      "title": "이미지 목록",
+      "direct": ["bakerydemo/api.py"],
+      "indirect": ["bakerydemo/urls.py"],
+      "tests": ["T-API-005-FUNC-001"]
+    },
+    "F-API-006": {
+      "title": "문서 목록(0건)",
+      "direct": ["bakerydemo/api.py"],
+      "indirect": ["bakerydemo/urls.py"],
+      "tests": ["T-API-006-FUNC-001"]
+    },
+
+    "F-DATA-001": {
+      "title": "페이지 · 이미지 · 문서 수가 그대로다",
+      "direct": ["bakerydemo/base/models.py", "bakerydemo/blog/models.py", "bakerydemo/breads/models.py", "bakerydemo/locations/models.py"],
+      "indirect": [],
+      "tests": ["T-DATA-001-MIG-001"],
+      "note": "마이그레이션 · fixture · 설정은 global_all이라 바뀌면 전체를 돌린다"
+    },
+    "F-DATA-002": {
+      "title": "부속 데이터(영업시간 · 태그 · 저자 · 원산지 · 문의 · 검색어 …)가 그대로다",
+      "direct": ["bakerydemo/base/models.py", "bakerydemo/blog/models.py", "bakerydemo/breads/models.py", "bakerydemo/locations/models.py"],
+      "indirect": [],
+      "tests": ["T-DATA-002-MIG-001"],
+      "note": "마이그레이션 · fixture · 설정은 global_all이라 바뀌면 전체를 돌린다"
+    }
+  }
+}
